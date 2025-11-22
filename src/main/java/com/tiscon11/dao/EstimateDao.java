@@ -4,6 +4,7 @@ import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.DataClassRowMapper;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.namedparam.BeanPropertySqlParameterSource;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
@@ -29,6 +30,9 @@ public class EstimateDao {
     @Autowired
     private NamedParameterJdbcTemplate parameterJdbcTemplate;
 
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
+
     /**
      * 保険種別テーブルに登録されているすべての保険種別を取得する。
      *
@@ -37,6 +41,16 @@ public class EstimateDao {
     public List<InsuranceType> getAllInsurances() {
         String sql = "SELECT INSURANCE_TYPE, INSURANCE_NAME, MONTHLY_FEE FROM INSURANCE_TYPE";
         return parameterJdbcTemplate.query(sql, DataClassRowMapper.newInstance(InsuranceType.class));
+    }
+
+    /**
+     * 年齢調整率テーブルにあるすべての年齢を取得する。
+     *
+     * @return 年齢調整率の対象のすべての年齢
+     */
+    public List<Integer> getAges() {
+        String sql = "SELECT AGE FROM AGE_ADJUSTMENT_RATE";
+        return jdbcTemplate.queryForList(sql, Integer.class);
     }
 
     /**

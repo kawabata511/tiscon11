@@ -17,9 +17,11 @@ import com.tiscon11.code.JobType;
 import com.tiscon11.code.MarriedType;
 import com.tiscon11.code.TreatedType;
 import com.tiscon11.domain.InsuranceOrder;
+import com.tiscon11.form.SimpleEstimateForm;
 import com.tiscon11.form.UserOrderForm;
 import com.tiscon11.service.EstimateResult;
 import com.tiscon11.service.EstimateService;
+
 
 /**
  * 保険見積もりのコントローラークラス。
@@ -40,9 +42,28 @@ public class EstimateController {
      * @return 遷移先画面ファイル名（トップ画面）
      */
     @GetMapping("")
-    String top() {
+    String top(Model model) {
+        // 初期表示用に、空の入力フォームを用意
+        model.addAttribute("simpleEstimateForm", new SimpleEstimateForm("",""));
+        model.addAttribute("insurances", estimateService.getInsurances());
+        model.addAttribute("ages", estimateService.getAges());
         return "top";  // トップ画面表示を指示
     }
+
+    @PostMapping("simpleEstimate")
+    String postMethodName(@ModelAttribute @Validated SimpleEstimateForm simpleEstimateForm,Model model) {
+        model.addAttribute("insurances", estimateService.getInsurances());
+        model.addAttribute("ages", estimateService.getAges());
+
+        int insuranceType = Integer.parseInt(simpleEstimateForm.insuranceType());
+        int age = Integer.parseInt(simpleEstimateForm.age());
+        
+        EstimateResult estimateResult = estimateService.calculateInsuranceFeeFromAge(insuranceType, age);
+        model.addAttribute("estimateResult", estimateResult);
+
+        return "top";
+    }
+    
 
     /**
      * "/start"にGETリクエストが送信されたときのエンドポイント。
@@ -121,7 +142,7 @@ public class EstimateController {
         int insuranceType = Integer.parseInt(userOrderForm.insuranceType());
 
         // 誕生日と保険種別をもとに、保険料（年額）を算出する
-        EstimateResult estimateResult = estimateService.calculateInsuranceFee(insuranceType, dateOfBirth);
+        EstimateResult estimateResult = estimateService.calculateInsuranceFeeFromBirth(insuranceType, dateOfBirth);
         model.addAttribute("estimateResult", estimateResult);
 
         return "result";  // 概算見積もり結果画面表示を指示

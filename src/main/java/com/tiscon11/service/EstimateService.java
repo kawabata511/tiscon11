@@ -36,6 +36,15 @@ public class EstimateService {
     }
 
     /**
+     * 保険種別テーブルに登録されているすべての保険種別を取得する。
+     *
+     * @return すべての保険種別
+     */
+    public List<Integer> getAges() {
+        return estimateDAO.getAges();
+    }
+
+    /**
      * 保険種別名を取得する。
      *
      * @param insuranceType 保険種別タイプ
@@ -52,12 +61,24 @@ public class EstimateService {
      * @param dateOfBirth 生年月日
      * @return 見積もり結果
      */
-    public EstimateResult calculateInsuranceFee(Integer insuranceType, LocalDate dateOfBirth) {
-        // ユーザーが選択した保険種別の月額保険料を取得する。
-        int monthlyFee = estimateDAO.findMonthlyFee(insuranceType);
-
+    public EstimateResult calculateInsuranceFeeFromBirth(Integer insuranceType, LocalDate dateOfBirth) {
         // ユーザーが選択した生年月日と現在日付から年齢を取得する。
         int age = calculateAge(dateOfBirth);
+
+        return calculateInsuranceFeeFromAge(insuranceType, age);
+
+    }
+
+    /**
+     * 年齢と保険種別から保険料（年額）の見積もりを算出する。
+     *
+     * @param insuranceType 保険種別タイプ
+     * @param dateOfBirth 生年月日
+     * @return 見積もり結果
+     */
+    public EstimateResult calculateInsuranceFeeFromAge(Integer insuranceType, int age) {
+        // ユーザーが選択した保険種別の月額保険料を取得する。
+        int monthlyFee = estimateDAO.findMonthlyFee(insuranceType);
 
         // 年齢による調整率を取得する。
         double adjustmentRateByAge = estimateDAO.findAdjustmentRateByAge(age);
