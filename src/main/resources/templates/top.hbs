@@ -8,6 +8,29 @@
       <div class="company-name">tiscon insurance company</div>
       <div class="bland-message">未来の景色に鮮やかな彩りを</div>
     </div>
+    <form action="simpleEstimate" method="post">
+      <label>
+        保険の選択
+        <select name="insuranceType">
+          {{#each insurances}}
+            <option value="{{this.insuranceType}}" {{#eq this.insuranceType simpleEstimateForm.insuranceType}}selected{{/eq}}>{{this.insuranceName}}</option>
+          {{/each}}
+        </select>
+      </label>
+      <label>
+        年齢
+        <select name="age">
+          {{#each ages}}
+            <option value="{{this}}" {{#eq this simpleEstimateForm.age}}selected{{/eq}}>{{this}}</option>
+          {{/each}}
+        </select>
+        <span>歳</span>
+      </label>
+      {{#if estimateResult}}
+      <div><span>見積もり結果</span>{{estimateResult.annualFee}}円</div>
+      {{/if}}
+      <button type="submit" class="btn btn-primary">見積もりシミュレーション</button>
+    </form>
     <div>
       <div class="page-title">3ステップで簡単料金シミュレーション</div>
       <div class="text-center">

@@ -2,12 +2,14 @@ package com.tiscon11.viewhelper;
 
 import java.io.IOException;
 import java.util.List;
+import java.util.Objects;
 
 import org.springframework.validation.BindingResult;
 import org.springframework.validation.FieldError;
 
 import com.github.jknack.handlebars.Helper;
 import com.github.jknack.handlebars.Options;
+import com.github.jknack.handlebars.TagType;
 
 /**
  * Spring MVCでHandlebars.javaを使用するためのヘルパークラス。
@@ -117,6 +119,56 @@ public class SpringMVCHelper {
                 errorMessages.append(applied);
             }
             return errorMessages.toString();
+        }
+
+    }
+
+        /**
+     * {@link BindingResult#getFieldErrors(String)}をHandlebarsで扱うためのHelper。
+     *
+     * 引数で指定したフィールドのエラー情報を出力する。
+     *
+     * 指定した項目にエラーがある場合は、ブロック内の処理が実行される。
+     * エラーメッセージは、{@code this}で出力できる。
+     * エラーが複数ある場合は、ループで1つずつ出力される。
+     *
+     * Handlebarsにおける使用例
+     * {{#fieldErrors "kanjiName"}}<li>{{this}}</li>{{/fieldErrors}}
+     *
+     * エラーが2件ある場合は以下のようにレンダリングされる。
+     *
+     * <span>10文字以内で入力してください</span>
+     * <span>カタカナで入力してください</span>
+     *
+     */
+    public static class EqualHelper implements Helper<Object> {
+
+        /**
+         * @param field   エラー項目のフィールド名
+         * @param options Handlebarsのオプション
+         * @return 適用した結果（HTML）
+         */
+        @Override
+        public Object apply(final Object a, final Options options) throws IOException {
+            Object b = options.param(0, null);
+            boolean result = eq(a, b);
+            if (options.tagType == TagType.SECTION) {
+                return result ? options.fn() : options.inverse();
+            }
+            return result ? options.hash("yes", true) : options.hash("no", false);
+        }
+
+          protected boolean eq(final Object a, final Object b) {
+            boolean value = Objects.equals(a, b);
+            if (!value) {
+                if (a instanceof Number && b instanceof Number) {
+                    // int vs double: 2 vs 2.0
+                    return ((Number) a).doubleValue() == ((Number) b).doubleValue();
+                }else if(a instanceof String || b instanceof String){
+                    return a.toString().equals(b.toString());
+                }
+            }
+            return value;
         }
 
     }
